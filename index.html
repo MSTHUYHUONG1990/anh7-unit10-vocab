@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Tiếng Anh 7</title>
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(120deg,#74ebd5,#ACB6E5);
+    margin:0;
+    padding:0;
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
+}
+h1{text-align:center;}
+input,button{
+    padding:10px;
+    margin:5px;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+button{
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+button:hover{background:#45a049;}
+.question{
+    margin:15px 0;
+}
+.result{
+    background:#f2f2f2;
+    padding:10px;
+    border-radius:5px;
+    margin-top:10px;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+.correct{color:green;}
+.wrong{color:red;}
+@media(max-width:600px){
+    .container{padding:10px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+<h1>TRẮC NGHIỆM TIẾNG ANH 7</h1>
+<input id="name" placeholder="Nhập họ tên"><br>
+<input id="class" placeholder="Nhập lớp"><br>
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quizScreen" style="display:none">
+<h2>Làm bài</h2>
+<div id="questions"></div>
+<button onclick="submitQuiz()">Nộp bài</button>
+</div>
+
+<div class="container" id="resultScreen" style="display:none">
+<h2>Kết quả</h2>
+<div id="score"></div>
+<div id="detail"></div>
+<button onclick="location.reload()">Làm lại</button>
+<button onclick="clearStorage()">Xóa bảng tổng hợp</button>
+
+<h3>Bảng tổng hợp</h3>
+<table id="table">
+<tr>
+<th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+</tr>
+</table>
+</div>
+
+<script>
+
+const words = [
+["do a project on","làm dự án về"],
+["come from","đến từ"],
+["natural gas","khí tự nhiên"],
+["non-renewable sources","nguồn không tái tạo"],
+["electricity","điện"],
+["wind","gió"],
+["renewable","tái tạo"],
+["run out of","cạn kiệt"],
+["easy to use","dễ sử dụng"],
+["harder to find","khó tìm hơn"],
+["coal","than"],
+["oil","dầu"],
+["provide someone with something","cung cấp cho ai cái gì"],
+["solar energy","năng lượng mặt trời"],
+["wind energy","năng lượng gió"],
+["hydro energy","năng lượng nước"],
+["nuclear energy","năng lượng hạt nhân"],
+["breeze","gió nhẹ"],
+["solar panel","tấm pin mặt trời"],
+["reduce","giảm"],
+["dangerous","nguy hiểm"],
+["recycle","tái chế"],
+["pollute","gây ô nhiễm"],
+["government","chính phủ"],
+["protect the environment","bảo vệ môi trường"],
+["swimming pool","bể bơi"],
+["school library","thư viện trường"],
+["course","khóa học"],
+["save energy","tiết kiệm năng lượng"],
+["go to school on foot","đi bộ đến trường"],
+["public transport","phương tiện công cộng"],
+["Low energy light bulb","bóng đèn tiết kiệm điện"],
+["Warm water","nước ấm"],
+["turn off","tắt"],
+["type","loại"],
+["disadvantage","nhược điểm"],
+["Advantage","ưu điểm"],
+["rely on","phụ thuộc vào"],
+["Limited","hạn chế"],
+["available","có sẵn"],
+["heat","nhiệt"],
+["Electrical appliances","thiết bị điện"],
+["cost","chi phí"],
+["Rain heavily","mưa to"],
+["Walk to school","đi bộ đến trường"],
+["Do homework","làm bài tập"],
+["Write an essay","viết bài luận"],
+["explain","giải thích"],
+["Effective","hiệu quả"],
+["leave","rời đi"]
+];
+
+let quizData = [];
+
+function startQuiz(){
+    const name=document.getElementById("name").value;
+    const cls=document.getElementById("class").value;
+    if(!name||!cls){alert("Nhập đủ thông tin");return;}
+
+    localStorage.setItem("currentName",name);
+    localStorage.setItem("currentClass",cls);
+
+    document.getElementById("startScreen").style.display="none";
+    document.getElementById("quizScreen").style.display="block";
+
+    generateQuestions();
+}
+
+function generateQuestions(){
+    let html="";
+    quizData=[];
+
+    for(let i=0;i<50;i++){
+        let correct=words[i];
+        let options=[correct[1]];
+
+        while(options.length<4){
+            let rand=words[Math.floor(Math.random()*words.length)][1];
+            if(!options.includes(rand)) options.push(rand);
+        }
+
+        options.sort(()=>Math.random()-0.5);
+
+        quizData.push({q:correct[0],a:correct[1],options});
+
+        html+=`<div class="question">
+        <b>${i+1}. ${correct[0]}</b><br>`;
+
+        options.forEach(opt=>{
+            html+=`<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label><br>`;
+        });
+
+        html+=`</div>`;
+    }
+
+    document.getElementById("questions").innerHTML=html;
+}
+
+function submitQuiz(){
+    let correct=0;
+    let detail="";
+
+    quizData.forEach((q,i)=>{
+        let ans=document.querySelector(`input[name=q${i}]:checked`);
+        if(ans){
+            if(ans.value===q.a){
+                correct++;
+                detail+=`<div class="correct">Câu ${i+1}: Đúng</div>`;
+            }else{
+                detail+=`<div class="wrong">Câu ${i+1}: Sai (Đúng: ${q.a})</div>`;
+            }
+        }else{
+            detail+=`<div class="wrong">Câu ${i+1}: Chưa chọn</div>`;
+        }
+    });
+
+    let score=(correct/50*10).toFixed(2);
+
+    document.getElementById("quizScreen").style.display="none";
+    document.getElementById("resultScreen").style.display="block";
+
+    document.getElementById("score").innerHTML=
+        `<b>Số câu đúng:</b> ${correct}/50<br><b>Điểm:</b> ${score}`;
+
+    document.getElementById("detail").innerHTML=detail;
+
+    saveResult(correct,score);
+    loadTable();
+}
+
+function saveResult(correct,score){
+    let data=JSON.parse(localStorage.getItem("results")||"[]");
+
+    data.push({
+        name:localStorage.getItem("currentName"),
+        class:localStorage.getItem("currentClass"),
+        correct,score,
+        time:new Date().toLocaleString()
+    });
+
+    localStorage.setItem("results",JSON.stringify(data));
+}
+
+function loadTable(){
+    let data=JSON.parse(localStorage.getItem("results")||"[]");
+    let table=document.getElementById("table");
+
+    data.forEach((r,i)=>{
+        let row=table.insertRow();
+        row.innerHTML=`<td>${i+1}</td><td>${r.name}</td><td>${r.class}</td>
+        <td>${r.correct}</td><td>${r.score}</td><td>${r.time}</td>`;
+    });
+}
+
+function clearStorage(){
+    localStorage.removeItem("results");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
